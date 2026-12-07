@@ -4,6 +4,7 @@ namespace Virtue\JWT\Algorithms;
 
 use PHPUnit\Framework\TestCase;
 use Virtue\JWK\Key\AKP;
+use Virtue\JWK\Key\OpenSSL;
 use Virtue\JWK\KeySet;
 use Virtue\JWT\Base64Url;
 use Virtue\JWT\Token;
@@ -94,6 +95,27 @@ class MLDSATest extends TestCase
     }
 
     /**
+     * Signing with the RFC 9964 seed must verify against the RFC 9964 public key.
+     *
+     * @dataProvider rfc9964Vectors
+     * @param array<string,string> $jwk
+     */
+    public function testSignsTokenVerifiableWithRfc9964PublicKey(array $jwk): void
+    {
+        $signer = new OpenSSLSign(new OpenSSL\PrivateKey($jwk['alg'], $this->seedPem($jwk['alg'])));
+
+        $token = (new Token(['kid' => $jwk['kid']], ['sub' => 'frodo']))->signWith($signer);
+
+        $this->assertSame($jwk['alg'], $token->headers('alg'));
+        Token::ofString((string) $token)->verifyWith(new JWKS(KeySet::fromArray([$jwk])));
+    }
+
+    private function seedPem(string $alg): string
+    {
+        return "-----BEGIN PRIVATE KEY-----\n" . self::SEED_PEM[$alg] . "\n-----END PRIVATE KEY-----";
+    }
+
+    /**
      * A token as another ML-DSA implementation would issue it.
      *
      * @param array<string,string> $jwk
@@ -101,8 +123,7 @@ class MLDSATest extends TestCase
     private function signedToken(array $jwk): Token
     {
         $unsigned = new Token(['alg' => $jwk['alg'], 'kid' => $jwk['kid']], ['sub' => 'frodo']);
-        $pem = "-----BEGIN PRIVATE KEY-----\n" . self::SEED_PEM[$jwk['alg']] . "\n-----END PRIVATE KEY-----";
-        $this->assertTrue(\openssl_sign($unsigned->withoutSig(), $signature, $pem, 0));
+        $this->assertTrue(\openssl_sign($unsigned->withoutSig(), $signature, $this->seedPem($jwk['alg']), 0));
         Assert::string($signature);
 
         return Token::ofString($unsigned->withoutSig() . '.' . Base64Url::encode($signature));

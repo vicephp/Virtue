@@ -26,6 +26,9 @@ class OpenSSLSign extends Algorithm implements SignsToken
         'ES384' => OPENSSL_ALGO_SHA384,
         'ES512' => OPENSSL_ALGO_SHA512,
         'EdDSA' => 0,
+        'ML-DSA-44' => 0,
+        'ML-DSA-65' => 0,
+        'ML-DSA-87' => 0,
     ];
 
     public function __construct(Exportable $private)
