@@ -47,6 +47,14 @@ class OpenSSLVerify extends Algorithm implements VerifiesToken
         $msg = $token->withoutSig();
         $sig = $token->signature();
 
+        // The key decides the algorithm, never the token, to rule out algorithm confusion
+        if ($alg !== $this->name) {
+            throw new VerificationFailed(
+                sprintf("Algorithm '%s' does not match the key", is_string($alg) ? $alg : ''),
+                VerificationFailed::ON_ALGORITHM
+            );
+        }
+
         if ($alg == 'EdDSA' && $this->public->alg() == 'EdDSA' && !defined('OPENSSL_KEYTYPE_ED25519')) {
             assert($this->public instanceof EdDSA\PublicKey);
             $pub = Base64Url::decode($this->public->publicKey());
