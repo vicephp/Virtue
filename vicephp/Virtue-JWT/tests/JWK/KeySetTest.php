@@ -62,6 +62,13 @@ class KeySetTest extends TestCase
             'kid' => 'ed448-key',
             'x' => 'public-key',
         ],
+        [
+            'use' => 'sig',
+            'kty' => 'AKP',
+            'alg' => 'ML-DSA-44',
+            'kid' => 'ml-dsa-44-key',
+            'pub' => 'public-key',
+        ],
     ];
 
     public function testSerialize(): void
@@ -102,6 +109,10 @@ class KeySetTest extends TestCase
         yield [
             'ed448-key',
             'MBEwBQYDK2VxAwgApublic+kew==',
+        ];
+        yield [
+            'ml-dsa-44-key',
+            'MBcwCwYJYIZIAWUDBAMRAwgApublic+kew==',
         ];
     }
 
@@ -158,6 +169,18 @@ class KeySetTest extends TestCase
 
         yield 'private key' => [
             ['use' => 'sig', 'kty' => 'RSA', 'alg' => 'RS256', 'kid' => 1, 'n' => 'modulus', 'e' => 'exponent', 'd' => 'd'],
+        ];
+
+        yield 'private AKP key' => [
+            ['use' => 'sig', 'kty' => 'AKP', 'alg' => 'ML-DSA-44', 'kid' => 'k', 'pub' => 'public', 'priv' => 'seed'],
+        ];
+
+        yield 'AKP key without pub' => [
+            ['use' => 'sig', 'kty' => 'AKP', 'alg' => 'ML-DSA-44', 'kid' => 'k'],
+        ];
+
+        yield 'AKP key with unsupported alg' => [
+            ['use' => 'sig', 'kty' => 'AKP', 'alg' => 'ML-DSA-44-ES256', 'kid' => 'k', 'pub' => 'public'],
         ];
     }
 }
