@@ -94,11 +94,11 @@ class KeySet implements \JsonSerializable
                 return new EdDSA\PublicKey($kid, $key['crv'], $key['x']);
             };
             $keyFactories['AKP'] = function (string $kid, array $key) {
-                if (!isset($key['pub']) || isset($key['priv'])) {
+                // Skip rather than throw, so one malformed key does not discard the whole set
+                if (!isset($key['pub']) || !is_string($key['pub']) || isset($key['priv'])) {
                     return null;
                 }
 
-                Assert::string($key['pub']);
                 $alg = $key['alg'] ?? null;
                 // Skip algorithms this library does not implement, such as drafts or composites
                 if (!is_string($alg) || !key_exists($alg, AKP\PublicKey::OID)) {

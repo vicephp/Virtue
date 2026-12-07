@@ -179,6 +179,10 @@ class KeySetTest extends TestCase
             [['use' => 'sig', 'kty' => 'AKP', 'alg' => 'ML-DSA-44', 'kid' => 'k']],
         ];
 
+        yield 'AKP key with non-string pub' => [
+            [['use' => 'sig', 'kty' => 'AKP', 'alg' => 'ML-DSA-44', 'kid' => 'k', 'pub' => 5]],
+        ];
+
         yield 'AKP key with unsupported alg' => [
             [['use' => 'sig', 'kty' => 'AKP', 'alg' => 'ML-DSA-44-ES256', 'kid' => 'k', 'pub' => 'public']],
         ];
