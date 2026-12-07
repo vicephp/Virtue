@@ -65,6 +65,11 @@ class OpenSSLVerify extends Algorithm implements VerifiesToken
             throw new VerificationFailed("Algorithm {$alg} is not supported", VerificationFailed::ON_SIGNATURE);
         }
 
+        // Before PHP 8.4 openssl_verify() cannot verify without a digest, and only warns
+        if ($this->supported[$alg] === 0 && $alg !== 'EdDSA' && PHP_VERSION_ID < 80400) {
+            throw new VerificationFailed("Algorithm {$alg} needs PHP 8.4 or later", VerificationFailed::ON_SIGNATURE);
+        }
+
         if (!$public = \openssl_pkey_get_public($this->public->asPem())) {
             throw new VerificationFailed(
                 'Key is invalid.',
