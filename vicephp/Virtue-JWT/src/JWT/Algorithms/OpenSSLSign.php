@@ -60,6 +60,11 @@ class OpenSSLSign extends Algorithm implements SignsToken
             throw new SignFailed("Algorithm {$this->name} is not supported");
         }
 
+        // Before PHP 8.4 openssl_sign() cannot sign without a digest, and only warns
+        if ($this->supported[$this->name] === 0 && $this->name !== 'EdDSA' && PHP_VERSION_ID < 80400) {
+            throw new SignFailed("Algorithm {$this->name} needs PHP 8.4 or later");
+        }
+
         $signature = '';
         $success = \openssl_sign($msg, $signature, $private, $this->supported[$this->name]);
 
