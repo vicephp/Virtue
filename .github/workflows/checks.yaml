@@ -14,3 +14,17 @@ jobs:
             - uses: ramsey/composer-install@v3
             - run: composer exec phpstan analyse
             - run: composer exec phpunit
+    test-post-quantum:
+        # ML-DSA and SLH-DSA need PHP 8.4+ and OpenSSL 3.5+; the runners above skip those tests
+        name: test post-quantum (php 8.4, OpenSSL 3.5)
+        runs-on: ubuntu-latest
+        container: php:8.4-cli-trixie
+        steps:
+            - run: apt-get update && apt-get install -y --no-install-recommends git unzip
+            - uses: actions/checkout@v4
+            - name: Require OpenSSL 3.5, or the post-quantum tests skip
+              run: |
+                php -r 'exit(OPENSSL_VERSION_NUMBER >= 0x30500000 ? 0 : 1);'
+            - run: curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+            - run: composer install --no-interaction --no-progress
+            - run: vendor/bin/phpunit -c .
