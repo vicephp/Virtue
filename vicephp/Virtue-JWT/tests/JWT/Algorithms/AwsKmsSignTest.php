@@ -170,4 +170,33 @@ class AwsKmsSignTest extends TestCase
         $this->assertEquals($r . $s, $signature);
         $this->assertEquals(64, strlen($signature));
     }
+
+    public function mlDsaAlgs(): \Generator
+    {
+        yield ['ML-DSA-44'];
+        yield ['ML-DSA-65'];
+        yield ['ML-DSA-87'];
+    }
+
+    /** @dataProvider mlDsaAlgs */
+    public function testSignMessageMLDSA(string $alg): void
+    {
+        $handler = new MockHandler();
+        $handler->append(function (CommandInterface $cmd) {
+            $this->assertEquals('ML_DSA_SHAKE_256', $cmd->offsetGet('SigningAlgorithm'));
+            $this->assertEquals('RAW', $cmd->offsetGet('MessageType'));
+            return new Result(['Signature' => '<ml-dsa-signature>']);
+        });
+
+        $client = new KmsClient('key/alias', [
+            'version'     => 'latest',
+            'region'      => 'eu-west-1',
+            'handler'     => $handler,
+            'credentials' => ['key' => '', 'secret' => '']
+        ]);
+
+        $signer = new AwsKmsSign($alg, $client);
+
+        $this->assertEquals('<ml-dsa-signature>', $signer->sign('message'));
+    }
 }
