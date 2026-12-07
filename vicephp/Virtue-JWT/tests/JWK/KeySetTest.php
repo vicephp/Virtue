@@ -148,39 +148,39 @@ class KeySetTest extends TestCase
     public function invalidData(): \Generator
     {
         yield 'wrong use' => [
-            ['use' => 'encrypt', 'kty' => 'RSA', 'alg' => 'RS256', 'kid' => 1, 'n' => 'modulus', 'e' => 'exponent']
+            [['use' => 'encrypt', 'kty' => 'RSA', 'alg' => 'RS256', 'kid' => 1, 'n' => 'modulus', 'e' => 'exponent']]
         ];
 
         yield 'unsupported type' => [
-            ['use' => 'sig', 'kty' => 'EC', 'alg' => 'RS256', 'kid' => 1, 'n' => 'modulus', 'e' => 'exponent']
+            [['use' => 'sig', 'kty' => 'EC', 'alg' => 'RS256', 'kid' => 1, 'n' => 'modulus', 'e' => 'exponent']]
         ];
 
         yield 'missing kid' => [
-            ['use' => 'sig', 'kty' => 'RSA', 'alg' => 'RS256', 'n' => 'modulus', 'e' => 'exponent']
+            [['use' => 'sig', 'kty' => 'RSA', 'alg' => 'RS256', 'n' => 'modulus', 'e' => 'exponent']]
         ];
 
         yield 'missing modulus' => [
-            ['use' => 'sig', 'kty' => 'RSA', 'alg' => 'RS256', 'kid' => 1, 'e' => 'exponent']
+            [['use' => 'sig', 'kty' => 'RSA', 'alg' => 'RS256', 'kid' => 1, 'e' => 'exponent']]
         ];
 
         yield 'missing exponent' => [
-            ['use' => 'sig', 'kty' => 'RSA', 'alg' => 'RS256', 'kid' => 1, 'n' => 'modulus']
+            [['use' => 'sig', 'kty' => 'RSA', 'alg' => 'RS256', 'kid' => 1, 'n' => 'modulus']]
         ];
 
         yield 'private key' => [
-            ['use' => 'sig', 'kty' => 'RSA', 'alg' => 'RS256', 'kid' => 1, 'n' => 'modulus', 'e' => 'exponent', 'd' => 'd'],
+            [['use' => 'sig', 'kty' => 'RSA', 'alg' => 'RS256', 'kid' => 1, 'n' => 'modulus', 'e' => 'exponent', 'd' => 'd']],
         ];
 
         yield 'private AKP key' => [
-            ['use' => 'sig', 'kty' => 'AKP', 'alg' => 'ML-DSA-44', 'kid' => 'k', 'pub' => 'public', 'priv' => 'seed'],
+            [['use' => 'sig', 'kty' => 'AKP', 'alg' => 'ML-DSA-44', 'kid' => 'k', 'pub' => 'public', 'priv' => 'seed']],
         ];
 
         yield 'AKP key without pub' => [
-            ['use' => 'sig', 'kty' => 'AKP', 'alg' => 'ML-DSA-44', 'kid' => 'k'],
+            [['use' => 'sig', 'kty' => 'AKP', 'alg' => 'ML-DSA-44', 'kid' => 'k']],
         ];
 
         yield 'AKP key with unsupported alg' => [
-            ['use' => 'sig', 'kty' => 'AKP', 'alg' => 'ML-DSA-44-ES256', 'kid' => 'k', 'pub' => 'public'],
+            [['use' => 'sig', 'kty' => 'AKP', 'alg' => 'ML-DSA-44-ES256', 'kid' => 'k', 'pub' => 'public']],
         ];
     }
 }
