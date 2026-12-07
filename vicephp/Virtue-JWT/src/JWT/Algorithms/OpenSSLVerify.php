@@ -31,6 +31,8 @@ class OpenSSLVerify extends Algorithm implements VerifiesToken
         'ML-DSA-44' => 0,
         'ML-DSA-65' => 0,
         'ML-DSA-87' => 0,
+        'SLH-DSA-SHA2-128s' => 0,
+        'SLH-DSA-SHAKE-128s' => 0,
     ];
 
     public function __construct(AsymmetricKey $public)
