@@ -6,7 +6,6 @@ use Virtue\JWK\KeySet;
 use Virtue\JWT\Token;
 use Virtue\JWT\VerificationFailed;
 use Virtue\JWT\VerifiesToken;
-use Webmozart\Assert\Assert;
 
 class JWKS implements VerifiesToken
 {
@@ -27,7 +26,9 @@ class JWKS implements VerifiesToken
     public function verify(Token $token): void
     {
         $kid = $token->headers('kid');
-        Assert::string($kid);
+        if (!is_string($kid)) {
+            throw new VerificationFailed('Key id is missing.', VerificationFailed::ON_TYPE);
+        }
         if (!isset($this->verifiers[$kid])) {
             throw new VerificationFailed('No key found for kid: ' . $kid, VerificationFailed::ON_KEY);
         }

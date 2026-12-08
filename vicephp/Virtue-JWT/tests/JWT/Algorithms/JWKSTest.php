@@ -54,6 +54,17 @@ class JWKSTest extends TestCase
         $token->verifyWith(new JWKS(new KeySet()));
     }
 
+    public function testVerifyFailWhenKeyIdIsMissing(): void
+    {
+        $token = new Token([], []);
+
+        $this->expectException(VerificationFailed::class);
+        $this->expectExceptionCode(VerificationFailed::ON_TYPE);
+        $this->expectExceptionMessage('Key id is missing.');
+
+        $token->verifyWith(new JWKS(new KeySet()));
+    }
+
     public function testVerifyFailWhenAlgorithmDoesNotMatchKey(): void
     {
         $key = \openssl_pkey_new();

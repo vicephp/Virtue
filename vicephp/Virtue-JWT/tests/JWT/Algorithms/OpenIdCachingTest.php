@@ -114,6 +114,23 @@ class OpenIdCachingTest extends TestCase
         $token->verifyWith(new OpenIdCaching($keyStore, $claimsVerifier));
     }
 
+    public function testDoesNotRefreshForMissingKeyId(): void
+    {
+        $token = (new Token([], []))->signWith(new OpenSSLSign($this->private));
+
+        $claimsVerifier = M::mock(ClaimsVerify::class);
+        $claimsVerifier->expects()->verify($token);
+
+        $keyStore = M::mock(KeyCachingStore::class);
+        $keyStore->expects()->getFor($token)->andReturn($this->keySet);
+        $keyStore->expects()->refresh(M::any())->never();
+
+        $this->expectException(VerificationFailed::class);
+        $this->expectExceptionMessage('Key id is missing.');
+
+        $token->verifyWith(new OpenIdCaching($keyStore, $claimsVerifier));
+    }
+
     public function testDoesNotRetryWhenKeySetCannotBeLoaded(): void
     {
         $token = $this->signedToken('key-1');
