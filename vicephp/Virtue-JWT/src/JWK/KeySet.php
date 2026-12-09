@@ -3,6 +3,7 @@
 namespace Virtue\JWK;
 
 use OutOfBoundsException;
+use Virtue\JWK\Key\AKP;
 use Virtue\JWK\Key\RSA;
 use Virtue\JWK\Key\ECDSA;
 use Virtue\JWK\Key\EdDSA;
@@ -12,7 +13,8 @@ use Webmozart\Assert\Assert;
  * @phpstan-import-type RSAKey from RSA\PublicKey
  * @phpstan-import-type EdDSAKey from EdDSA\PublicKey
  * @phpstan-import-type ECDSAKey from ECDSA\PublicKey
- * @phpstan-type Key = RSAKey|ECDSAKey|EdDSAKey
+ * @phpstan-import-type AKPKey from AKP\PublicKey
+ * @phpstan-type Key = RSAKey|ECDSAKey|EdDSAKey|AKPKey
  * @phpstan-type KeyType Key['kty']
  * @phpstan-type Alg Key['alg']
  * @phpstan-type KeyUse = 'sig'
@@ -90,6 +92,20 @@ class KeySet implements \JsonSerializable
                 Assert::string($key['x']);
 
                 return new EdDSA\PublicKey($kid, $key['crv'], $key['x']);
+            };
+            $keyFactories['AKP'] = function (string $kid, array $key) {
+                // Skip rather than throw, so one malformed key does not discard the whole set
+                if (!isset($key['pub']) || !is_string($key['pub']) || isset($key['priv'])) {
+                    return null;
+                }
+
+                $alg = $key['alg'] ?? null;
+                // Skip algorithms this library does not implement, such as drafts or composites
+                if (!is_string($alg) || !key_exists($alg, AKP\PublicKey::OID)) {
+                    return null;
+                }
+
+                return new AKP\PublicKey($kid, $alg, $key['pub']);
             };
         }
 
