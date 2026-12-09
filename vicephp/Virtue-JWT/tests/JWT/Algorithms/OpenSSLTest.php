@@ -188,4 +188,55 @@ class OpenSSLTest extends TestCase
         $sslVerify = new OpenSSLVerify($public);
         $sslVerify->verify(new Token(['alg' => 'FOO'], []));
     }
+
+    /** @return array{string,RSA\PublicKey} PEM private key and its public key labelled RS512 */
+    private function rsaKeyPair(): array
+    {
+        $key = \openssl_pkey_new();
+        $this->assertNotFalse($key);
+        $private = '';
+        \openssl_pkey_export($key, $private);
+        Assert::string($private);
+        $details = \openssl_pkey_get_details($key);
+        $this->assertNotFalse($details);
+        Assert::isMap($details['rsa']);
+        Assert::string($details['rsa']['n']);
+        Assert::string($details['rsa']['e']);
+
+        return [$private, new RSA\PublicKey(
+            'key-1',
+            'RS512',
+            Base64Url::encode($details['rsa']['n']),
+            Base64Url::encode($details['rsa']['e'])
+        )];
+    }
+
+    public function testRejectsTokenWhoseAlgDiffersFromKey(): void
+    {
+        [$private, $public] = $this->rsaKeyPair();
+        $token = (new Token([], []))->signWith(new OpenSSLSign(new OpenSSL\PrivateKey('RS256', $private)));
+
+        $this->expectException(VerificationFailed::class);
+        $this->expectExceptionCode(VerificationFailed::ON_ALGORITHM);
+        $this->expectExceptionMessage("Algorithm 'RS256' does not match the key");
+
+        (new OpenSSLVerify($public))->verify($token);
+    }
+
+    /**
+     * A digest-less alg name must not make OpenSSL fall back to the key's default digest.
+     */
+    public function testRejectsDigestlessAlgOnRSAKey(): void
+    {
+        [$private, $public] = $this->rsaKeyPair();
+        $unsigned = new Token(['alg' => 'ML-DSA-44'], []);
+        $this->assertTrue(\openssl_sign($unsigned->withoutSig(), $signature, $private, OPENSSL_ALGO_SHA256));
+        Assert::string($signature);
+        $token = Token::ofString($unsigned->withoutSig() . '.' . Base64Url::encode($signature));
+
+        $this->expectException(VerificationFailed::class);
+        $this->expectExceptionMessage("Algorithm 'ML-DSA-44' does not match the key");
+
+        (new OpenSSLVerify($public))->verify($token);
+    }
 }
