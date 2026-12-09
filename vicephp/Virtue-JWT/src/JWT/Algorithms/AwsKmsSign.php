@@ -25,6 +25,9 @@ class AwsKmsSign extends Algorithm implements SignsToken
         'ES256' => 'ECDSA_SHA_256',
         'ES384' => 'ECDSA_SHA_384',
         'ES512' => 'ECDSA_SHA_512',
+        'ML-DSA-44' => 'ML_DSA_SHAKE_256',
+        'ML-DSA-65' => 'ML_DSA_SHAKE_256',
+        'ML-DSA-87' => 'ML_DSA_SHAKE_256',
     ];
 
     /** @var KmsClient */
