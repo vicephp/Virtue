@@ -28,6 +28,9 @@ class OpenSSLVerify extends Algorithm implements VerifiesToken
         'ES384' => OPENSSL_ALGO_SHA384,
         'ES512' => OPENSSL_ALGO_SHA512,
         'EdDSA' => 0,
+        'ML-DSA-44' => 0,
+        'ML-DSA-65' => 0,
+        'ML-DSA-87' => 0,
     ];
 
     public function __construct(AsymmetricKey $public)
@@ -60,6 +63,11 @@ class OpenSSLVerify extends Algorithm implements VerifiesToken
         assert(is_string($alg));
         if (!isset($this->supported[$alg])) {
             throw new VerificationFailed("Algorithm {$alg} is not supported", VerificationFailed::ON_SIGNATURE);
+        }
+
+        // Before PHP 8.4 openssl_verify() cannot verify without a digest, and only warns
+        if ($this->supported[$alg] === 0 && $alg !== 'EdDSA' && PHP_VERSION_ID < 80400) {
+            throw new VerificationFailed("Algorithm {$alg} needs PHP 8.4 or later", VerificationFailed::ON_SIGNATURE);
         }
 
         if (!$public = \openssl_pkey_get_public($this->public->asPem())) {
