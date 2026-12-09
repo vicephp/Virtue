@@ -29,6 +29,8 @@ class OpenSSLSign extends Algorithm implements SignsToken
         'ML-DSA-44' => 0,
         'ML-DSA-65' => 0,
         'ML-DSA-87' => 0,
+        'SLH-DSA-SHA2-128s' => 0,
+        'SLH-DSA-SHAKE-128s' => 0,
     ];
 
     public function __construct(Exportable $private)

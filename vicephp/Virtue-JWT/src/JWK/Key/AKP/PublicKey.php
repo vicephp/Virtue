@@ -22,6 +22,9 @@ class PublicKey implements AsymmetricKey
         'ML-DSA-44' => '2.16.840.1.101.3.4.3.17',
         'ML-DSA-65' => '2.16.840.1.101.3.4.3.18',
         'ML-DSA-87' => '2.16.840.1.101.3.4.3.19',
+        // draft-ietf-cose-sphincs-plus, not yet an RFC
+        'SLH-DSA-SHA2-128s' => '2.16.840.1.101.3.4.3.20',
+        'SLH-DSA-SHAKE-128s' => '2.16.840.1.101.3.4.3.26',
     ];
 
     /** @var string */
